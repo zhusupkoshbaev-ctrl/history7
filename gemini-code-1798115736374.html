@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Қазақстан тарихы • 7-сынып Олимпиада Тренажері</title>
+  <style>
+    :root {
+      --navy: #0f1f3d;
+      --navy-light: #1a325c;
+      --navy-dark: #091326;
+      --gold: #d4af37;
+      --gold-soft: #f5e6b3;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 31, 61, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 1rem 2rem;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand h1 { font-size: 1.15rem; letter-spacing: 0.2px; }
+    .brand small { color: var(--gold-soft); font-size: 0.8rem; display: block; }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+    }
+
+    .stat-pill strong { color: var(--gold); }
+
+    /* Container */
+    main {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+      flex: 1;
+    }
+
+    /* Controls / Filter Bar */
+    .controls {
+      background: var(--card);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.7rem 1rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--navy); }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .chip:hover { border-color: var(--navy); }
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Topic Grid (16:9 friendly) */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .topic-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .topic-card:hover { transform: translateY(-3px); }
+    .topic-card.completed { border-top-color: var(--gold); }
+
+    .topic-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .badge-done {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .topic-title {
+      font-size: 1.1rem;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .topic-section {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--gold));
+      width: 0%;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.65rem 1.2rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); }
+    .btn-gold:hover { filter: brightness(0.95); }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--navy);
+      color: var(--navy);
+    }
+    .btn-outline:hover { background: rgba(15, 31, 61, 0.06); }
+    .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.85rem; }
+
+    /* Step View */
+    .hidden { display: none !important; }
+
+    .view-header {
+      background: var(--card);
+      padding: 1.1rem 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .stepper {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+
+    .step-pill.active {
+      background: var(--navy);
+      color: var(--gold);
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .note-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--gold);
+    }
+
+    .note-type {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    .note-card h3 {
+      font-size: 1rem;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .mode-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    /* Quiz Layout */
+    .quiz-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--navy);
+      color: #fff;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+    }
+
+    .timer-box {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-box.low { color: #fca5a5; }
+
+    .question-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 1.25rem;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: #f8fafc;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .explanation {
+      margin-top: 1.1rem;
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-left: 4px solid var(--navy);
+      font-size: 0.95rem;
+    }
+
+    .quiz-actions {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* Side Drawer (Конспектті қарау) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 19, 38, 0.55);
+      z-index: 90;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(440px, 92vw);
+      height: 100vh;
+      background: #fff;
+      z-index: 100;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Results */
+    .result-banner {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      padding: 2rem;
+      border-radius: var(--radius);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .result-score {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .mistake-item {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 0.85rem;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--danger);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 1rem; }
+      header { padding: 0.9rem 1rem; }
+      .question-text { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" onclick="goHome()">
+      <div class="brand-badge">ҚТ</div>
+      <div>
+        <h1>Қазақстан тарихы • Олимпиада Тренажері</h1>
+        <small>7-сынып • 30 тақырыптық дайындық платформасы</small>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill">Орындалды: <strong id="doneCount">0 / 30</strong></div>
+      <div class="stat-pill">Қателер қоры: <strong id="mistakeCount">0</strong></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 0. HOME / TOPICS VIEW -->
+    <section id="homeView">
+      <div class="controls">
+        <div class="search-row">
+          <input type="text" id="searchInput" class="search-input" placeholder="Тақырып атауы немесе нөмірі бойынша іздеу..." />
+          <button class="btn btn-outline btn-sm" onclick="resetProgress()">Прогресті тазарту</button>
+        </div>
+        <div class="filter-chips" id="filterChips">
+          <button class="chip active" data-section="ALL">Барлығы (30)</button>
+          <button class="chip" data-section="VI–IX ғғ. түркі мемлекеттері">VI–IX ғғ. түркі мемлекеттері</button>
+          <button class="chip" data-section="X–XIII ғғ. мемлекеттер">X–XIII ғғ. мемлекеттер</button>
+          <button class="chip" data-section="Моңғол империясы">Моңғол империясы</button>
+          <button class="chip" data-section="Қазақ хандығының қалыптасуы мен дамуы">Қазақ хандығы</button>
+        </div>
+      </div>
+
+      <div class="topics-grid" id="topicsGrid"></div>
+    </section>
+
+    <!-- 1. SUMMARY VIEW -->
+    <section id="summaryView" class="hidden">
+      <div class="view-header">
+        <div>
+          <button class="btn btn-outline btn-sm" onclick="goHome()">← Барлық тақырыптар</button>
+          <h2 id="summaryTitle" style="color:var(--navy); margin-top:0.5rem;"></h2>
+          <small id="summarySection" style="color:var(--muted);"></small>
+        </div>
+        <div class="stepper">
+          <span class="step-pill active">1. Конспект</span>
+          <span class="step-pill">2. Тест</span>
+          <span class="step-pill">3. Нәтиже</span>
+        </div>
+      </div>
+
+      <div class="summary-grid" id="summaryCards"></div>
+
+      <div class="mode-box">
+        <div>
+          <strong style="color:var(--navy);">Тест бастау режимдері</strong>
+          <div style="font-size:0.88rem; color:var(--muted);" id="timerHint"></div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+          <label style="font-size:0.88rem; display:flex; align-items:center; gap:0.4rem;">
+            Әр сұраққа:
+            <select id="secPerQuestion" style="padding:0.35rem; border-radius:8px; border:1px solid #cbd5e1;">
+              <option value="60">60 сек</option>
+              <option value="75">75 сек</option>
+            </select>
+          </label>
+          <button class="btn btn-primary" onclick="startQuiz(false)">Жаттығу режимі</button>
+          <button class="btn btn-gold" onclick="startQuiz(true)">Олимпиада режимі</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. QUIZ VIEW -->
+    <section id="quizView" class="hidden">
+      <div class="view-header">
+        <div>
+          <h2 id="quizTopicTitle" style="color:var(--navy);"></h2>
+          <small id="quizModeLabel" style="color:var(--muted); font-weight:600;"></small>
+        </div>
+        <div class="stepper">
+          <span class="step-pill">1. Конспект</span>
+          <span class="step-pill active">2. Тест</span>
+          <span class="step-pill">3. Нәтиже</span>
+        </div>
+      </div>
+
+      <div class="quiz-toolbar">
+        <div>Сұрақ: <strong id="qProgress">1 / 10</strong></div>
+        <div class="timer-box" id="timerDisplay">10:00</div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-gold btn-sm" id="openDrawerBtn" onclick="toggleDrawer(true)">Конспектті қарау</button>
+          <button class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="finishQuiz()">Аяқтау</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="explanation hidden" id="explanationBox"></div>
+        <div class="quiz-actions">
+          <span id="liveScore" style="color:var(--muted); font-weight:600;"></span>
+          <button class="btn btn-primary hidden" id="nextBtn" onclick="nextQuestion()">Келесі сұрақ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RESULT VIEW -->
+    <section id="resultView" class="hidden">
+      <div class="view-header">
+        <h2 id="resultTopicTitle" style="color:var(--navy);"></h2>
+        <div class="stepper">
+          <span class="step-pill">1. Конспект</span>
+          <span class="step-pill">2. Тест</span>
+          <span class="step-pill active">3. Нәтиже</span>
+        </div>
+      </div>
+
+      <div class="result-banner">
+        <div id="resultBadge" style="font-size:0.95rem; margin-bottom:0.4rem;"></div>
+        <div class="result-score" id="resultPercent">0%</div>
+        <p id="resultSummary" style="margin-top:0.4rem;"></p>
+        <div style="margin-top:1.25rem; display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="startQuiz(isOlympiadMode)">Қайта тапсыру</button>
+          <button class="btn btn-outline" style="color:#fff; border-color:#fff;" onclick="goHome()">Басты бетке</button>
+        </div>
+      </div>
+
+      <h3 style="color:var(--navy); margin-bottom:0.75rem;">Қатемен жұмыс</h3>
+      <div id="mistakesContainer"></div>
+    </section>
+  </main>
+
+  <!-- Side Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
+  <aside id="summaryDrawer" class="drawer hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="color:var(--navy);">Қысқа конспект</h3>
+      <button class="btn btn-outline btn-sm" onclick="toggleDrawer(false)">Жабу ✕</button>
+    </div>
+    <div id="drawerContent" style="display:grid; gap:0.75rem;"></div>
+  </aside>
+
+  <footer>
+    7-сынып Қазақстан тарихы • Олимпиадаға дайындық порталы
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'kz_history_7_olympiad_v1';
+    let topics = [];
+    let currentTopic = null;
+    let activeSection = 'ALL';
+    let quizQuestions = [];
+    let qIndex = 0;
+    let score = 0;
+    let wrongAnswers = [];
+    let isOlympiadMode = false;
+    let timerInterval = null;
+    let timeLeft = 0;
+    let answered = false;
+
+    // Load localStorage progress
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { completed: {}, mistakes: [] };
+      } catch {
+        return { completed: {}, mistakes: [] };
+      }
+    }
+
+    function saveProgress(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      updateHeaderStats();
+    }
+
+    function updateHeaderStats() {
+      const p = loadProgress();
+      document.getElementById('doneCount').textContent = `${Object.keys(p.completed).length} / ${topics.length || 30}`;
+      document.getElementById('mistakeCount').textContent = p.mistakes.length;
+    }
+
+    function resetProgress() {
+      if (!confirm('Барлық сақталған нәтижелерді өшіру керек пе?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      updateHeaderStats();
+      renderTopics();
+    }
+
+    // Fetch topics.json
+    async function init() {
+      try {
+        const res = await fetch('topics.json');
+        topics = await res.json();
+      } catch (e) {
+        document.getElementById('topicsGrid').innerHTML =
+          `<div style="padding:1.5rem;background:#fff;border-radius:12px;">
+            <strong>topics.json жүктелмеді.</strong> Live Server немесе GitHub Pages арқылы ашыңыз.
+          </div>`;
+        return;
+      }
+      updateHeaderStats();
+      renderTopics();
+    }
+
+    // Render topic cards
+    function renderTopics() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const progress = loadProgress();
+      const grid = document.getElementById('topicsGrid');
+      grid.innerHTML = '';
+
+      const filtered = topics.filter(t => {
+        const matchSection = activeSection === 'ALL' || t.section === activeSection;
+        const matchQuery =
+          t.title.toLowerCase().includes(query) ||
+          String(t.id).includes(query) ||
+          t.section.toLowerCase().includes(query);
+        return matchSection && matchQuery;
+      });
+
+      filtered.forEach(t => {
+        const record = progress.completed[t.id];
+        const best = record ? record.bestPercent : 0;
+        const card = document.createElement('div');
+        card.className = `topic-card ${record ? 'completed' : ''}`;
+        card.innerHTML = `
+          <div>
+            <div class="topic-meta">
+              <span>ТАҚЫРЫП #${t.id}</span>
+              ${record ? `<span class="badge-done">Орындалды ✓ ${best}%</span>` : `<span>${t.questions.length} сұрақ</span>`}
+            </div>
+            <div class="topic-title" style="margin-top:0.35rem;">${t.title}</div>
+            <div class="topic-section">${t.section}</div>
+          </div>
+          <div>
+            <div class="progress-bar" style="margin-bottom:0.75rem;">
+              <div class="progress-fill" style="width:${best}%;"></div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="openSummary(${t.id})">
+              ${t.questions.length > 0 ? 'Оқу және бекіту →' : 'Шаблон (сұрақтар енгізілмеген)'}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Filter events
+    document.getElementById('searchInput').addEventListener('input', renderTopics);
+    document.getElementById('filterChips').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('chip')) return;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      e.target.classList.add('active');
+      activeSection = e.target.dataset.section;
+      renderTopics();
+    });
+
+    function showSection(id) {
+      ['homeView', 'summaryView', 'quizView', 'resultView'].forEach(v =>
+        document.getElementById(v).classList.toggle('hidden', v !== id)
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      clearInterval(timerInterval);
+      toggleDrawer(false);
+      showSection('homeView');
+      renderTopics();
+    }
+
+    // Step 1: Summary
+    function openSummary(id) {
+      currentTopic = topics.find(t => t.id === id);
+      if (!currentTopic) return;
+
+      document.getElementById('summaryTitle').textContent = `${currentTopic.id}. ${currentTopic.title}`;
+      document.getElementById('summarySection').textContent = currentTopic.section;
+
+      const cardsEl = document.getElementById('summaryCards');
+      cardsEl.innerHTML = currentTopic.summary.map(card => `
+        <div class="note-card">
+          <div class="note-type">${card.type}</div>
+          <h3>${card.title}</h3>
+          <p style="font-size:0.93rem;">${card.text}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('timerHint').textContent =
+        `Бұл тақырыпта ${currentTopic.questions.length} сұрақ бар. Уақыт автоматты есептеледі.`;
+
+      showSection('summaryView');
+    }
+
+    // Shuffle helper
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Step 2: Start Quiz
+    function startQuiz(olympiad) {
+      if (!currentTopic || currentTopic.questions.length === 0) {
+        alert('Бұл тақырыпқа әлі сұрақтар енгізілмеген. topics.json файлын толтырыңыз.');
+        return;
+      }
+
+      isOlympiadMode = olympiad;
+      qIndex = 0;
+      score = 0;
+      wrongAnswers = [];
+
+      quizQuestions = currentTopic.questions.map(q => {
+        if (!olympiad) return { ...q, shuffledOptions: q.options.map((text, idx) => ({ text, origIdx: idx })) };
+        return {
+          ...q,
+          shuffledOptions: shuffle(q.options.map((text, idx) => ({ text, origIdx: idx })))
+        };
+      });
+
+      if (olympiad) quizQuestions = shuffle(quizQuestions);
+
+      const secPerQ = Number(document.getElementById('secPerQuestion').value);
+      timeLeft = quizQuestions.length * secPerQ;
+
+      document.getElementById('quizTopicTitle').textContent = currentTopic.title;
+      document.getElementById('quizModeLabel').textContent = olympiad
+        ? 'Олимпиада режимі • Конспект жабық • Араластырылған'
+        : 'Жаттығу режимі • Конспект қолжетімді';
+      document.getElementById('openDrawerBtn').classList.toggle('hidden', olympiad);
+
+      // Prepare drawer content
+      document.getElementById('drawerContent').innerHTML = currentTopic.summary.map(card => `
+        <div class="note-card" style="box-shadow:none; background:#f8fafc;">
+          <div class="note-type">${card.type}</div>
+          <h3>${card.title}</h3>
+          <p style="font-size:0.88rem;">${card.text}</p>
+        </div>
+      `).join('');
+
+      startTimer();
+      renderQuestion();
+      showSection('quizView');
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const display = document.getElementById('timerDisplay');
+      const tick = () => {
+        const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+        const s = String(timeLeft % 60).padStart(2, '0');
+        display.textContent = `${m}:${s}`;
+        display.classList.toggle('low', timeLeft <= 30);
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          finishQuiz();
+        }
+        timeLeft--;
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = quizQuestions[qIndex];
+      document.getElementById('qProgress').textContent = `${qIndex + 1} / ${quizQuestions.length}`;
+      document.getElementById('questionText').textContent = `${qIndex + 1}. ${q.question}`;
+      document.getElementById('liveScore').textContent = `Дұрыс жауаптар: ${score}`;
+      document.getElementById('explanationBox').classList.add('hidden');
+      document.getElementById('nextBtn').classList.add('hidden');
+
+      const list = document.getElementById('optionsList');
+      list.innerHTML = '';
+      q.shuffledOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.text;
+        btn.onclick = () => selectOption(btn, opt.origIdx, q);
+        list.appendChild(btn);
+      });
+    }
+
+    function selectOption(clickedBtn, origIdx, q) {
+      if (answered) return;
+      answered = true;
+
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        const optOrigIdx = q.shuffledOptions[i].origIdx;
+        if (optOrigIdx === q.answer) b.classList.add('correct');
+      });
+
+      if (origIdx === q.answer) {
+        score++;
+      } else {
+        clickedBtn.classList.add('wrong');
+        wrongAnswers.push({
+          topicId: currentTopic.id,
+          topicTitle: currentTopic.title,
+          question: q.question,
+          correctText: q.options[q.answer],
+          chosenText: q.options[origIdx],
+          explanation: q.explanation
+        });
+      }
+
+      const exp = document.getElementById('explanationBox');
+      exp.innerHTML = `<strong>Тарихи түсіндірме:</strong> ${q.explanation}`;
+      exp.classList.remove('hidden');
+
+      document.getElementById('liveScore').textContent = `Дұрыс жауаптар: ${score}`;
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = qIndex + 1 === quizQuestions.length ? 'Нәтижені көру →' : 'Келесі сұрақ →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (qIndex + 1 < quizQuestions.length) {
+        qIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    // Step 3: Results & localStorage update
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      toggleDrawer(false);
+
+      const total = quizQuestions.length;
+      const percent = Math.round((score / total) * 100);
+
+      const progress = loadProgress();
+      const prev = progress.completed[currentTopic.id];
+      progress.completed[currentTopic.id] = {
+        bestPercent: prev ? Math.max(prev.bestPercent, percent) : percent,
+        lastScore: score,
+        total
+      };
+
+      // Add unique wrong questions to history
+      wrongAnswers.forEach(w => {
+        if (!progress.mistakes.some(m => m.question === w.question && m.topicId === w.topicId)) {
+          progress.mistakes.push(w);
+        }
+      });
+      saveProgress(progress);
+
+      document.getElementById('resultTopicTitle').textContent = currentTopic.title;
+      document.getElementById('resultBadge').textContent = percent >= 80
+        ? 'Олимпиадалық деңгей — керемет! ✓'
+        : percent >= 50 ? 'Жақсы нәтиже, тағы бекітейік' : 'Конспектіні қайта қарап шығыңыз';
+      document.getElementById('resultPercent').textContent = `${percent}%`;
+      document.getElementById('resultSummary').textContent =
+        `${total} сұрақтың ${score} сұрағына дұрыс жауап бердіңіз.`;
+
+      const mc = document.getElementById('mistakesContainer');
+      if (wrongAnswers.length === 0) {
+        mc.innerHTML = `<div class="note-card" style="border-left-color:var(--success);">Барлық сұраққа дұрыс жауап бердіңіз!</div>`;
+      } else {
+        mc.innerHTML = wrongAnswers.map(w => `
+          <div class="mistake-item">
+            <div style="font-weight:700; color:var(--navy); margin-bottom:0.3rem;">${w.question}</div>
+            <div style="font-size:0.9rem; color:var(--danger);">Сіздің жауабыңыз: ${w.chosenText}</div>
+            <div style="font-size:0.9rem; color:var(--success); font-weight:600;">Дұрыс жауап: ${w.correctText}</div>
+            <div style="font-size:0.88rem; color:var(--muted); margin-top:0.35rem;">${w.explanation}</div>
+          </div>
+        `).join('');
+      }
+
+      showSection('resultView');
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('hidden', !open);
+      document.getElementById('summaryDrawer').classList.toggle('hidden', !open);
+    }
+
+    init();
+  </script>
+</body>
+</html>
